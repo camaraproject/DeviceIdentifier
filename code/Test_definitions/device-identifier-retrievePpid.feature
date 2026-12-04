@@ -181,7 +181,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: retrievePpid
 #################
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_retrievePpid_400.1_schema_not_compliant
+  @DeviceIdentifier_retrievePpid_400.01_schema_not_compliant
   Scenario: Invalid Argument. Generic Syntax Exception
     Given the request body is set to any value which does not comply with the OAS schema at "#/components/schemas/RequestBody"
     When the request "retrievePpid" is sent
@@ -193,7 +193,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: retrievePpid
     And the response property "$.message" contains a user friendly text
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_retrievePpid_400.2_no_request_body
+  @DeviceIdentifier_retrievePpid_400.02_no_request_body
   Scenario: Missing request body
     Given the request body is not included
     When the request "retrievePpid" is sent
@@ -205,7 +205,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: retrievePpid
     And the response property "$.message" contains a user friendly text
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_retrievePpid_400.3_device_empty
+  @DeviceIdentifier_retrievePpid_400.03_device_empty
   Scenario: The device value is an empty object
     Given the request body property "$.device" is set to: {}
     When the request "retrievePpid" is sent
@@ -217,7 +217,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: retrievePpid
     And the response property "$.message" contains a user friendly text
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_retrievePpid_400.4_device_identifiers_not_schema_compliant
+  @DeviceIdentifier_retrievePpid_400.04_device_identifiers_not_schema_compliant
   # Test every type of identifier even if not supported by the implementation
   # Note that device schema validation errors (if any) should be thrown even if a 3-legged access token is being used
   Scenario Outline: Some device identifier value does not comply with the schema
@@ -240,7 +240,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: retrievePpid
 
   # This scenario is only valid for 2-legged access tokens
   # The maximum is considered in the schema, and so is treated as an invalid argument by a generic schema validator without further distinction
-  @DeviceIdentifier_retrievePpid_400.5_out_of_range_port
+  @DeviceIdentifier_retrievePpid_400.05_out_of_range_port
   Scenario: Out of range port
     Given the header "Authorization" is set to a valid access token that does not identify a device
     And the request body property "$.device.ipv4Address.publicPort" is set to a value less than 1 or greater than 65535
@@ -251,6 +251,42 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: retrievePpid
     And the response property "$.status" is 400
     And the response property "$.code" is "INVALID_ARGUMENT"
     And the response property "$.message" contains a user friendly text
+
+  # This scenario is valid for both 2-legged and 3-legged access tokens
+  @DeviceIdentifier_matchIdentifier_400.06_request_body_strictness
+  Scenario Outline: Undeclared property in request body
+    Given the header "Authorization" is set to a valid 2-legged or 3-legged access token
+    And the request body is a valid JSON object
+    And the request body includes the property "<undeclared_property>" which is not declared in the OAS schema at "#/components/schemas/RequestBody"
+    When the request "retrievePpid" is sent
+    Then the response status code is 400
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 400
+    And the response property "$.code" is "INVALID_ARGUMENT"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | undeclared_property  |
+      | $.undeclaredProperty |
+
+  # This scenario is only valid for 2-legged access tokens
+  @DeviceIdentifier_matchIdentifier_400.07_request_body_strictness
+  Scenario Outline: Undeclared property in device identifier object
+    Given the header "Authorization" is set to a valid 2-legged access token that does not identify a device
+    And the request body is a valid JSON object
+    And the request body includes the property "<undeclared_property>" which is not declared in the OAS schema at "#/components/schemas/RequestBody"
+    When the request "retrievePpid" is sent
+    Then the response status code is 400
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 400
+    And the response property "$.code" is "INVALID_ARGUMENT"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | undeclared_property         |
+      | $.device.undeclaredProperty |
 
 #################
 # Error code 401
