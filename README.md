@@ -9,7 +9,7 @@
 
 # DeviceIdentifier
 
-Sandbox API Repository to describe, develop, document, and test the DeviceIdentifier Service API(s). The repository does not yet belong to a CAMARA Sub Project.
+Sandbox API Repository to describe, develop, document, and test the Device Identifier Service API(s) within the [Number Insights](https://lf-camaraproject.atlassian.net/wiki/x/BYEpBQ) Sub-Project.
 
 API Repository [wiki page](https://lf-camaraproject.atlassian.net/wiki/x/czLe)
 
