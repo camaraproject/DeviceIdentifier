@@ -241,7 +241,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
 #################
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_matchIdentifier_400.1_schema_not_compliant
+  @DeviceIdentifier_matchIdentifier_400.01_schema_not_compliant
   Scenario: Invalid Argument. Generic Syntax Exception
     Given the request body is set to any value which is not compliant with the OAS schema at "#/components/schemas/MatchRequestBody"
     When the request "matchIdentifier" is sent
@@ -253,7 +253,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
     And the response property "$.message" contains a user friendly text
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_matchIdentifier_400.2_no_request_body
+  @DeviceIdentifier_matchIdentifier_400.02_no_request_body
   Scenario: Missing request body
     Given the request body is not included
     When the request "matchIdentifier" is sent
@@ -265,7 +265,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
     And the response property "$.message" contains a user friendly text
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_matchIdentifier_400.2b_device_empty
+  @DeviceIdentifier_matchIdentifier_400.03_device_empty
   Scenario: The device value is an empty object
     Given the request body property "$.device" exists and is set to: {}
     And the request body property "$.imei" is set to IMEI1
@@ -279,7 +279,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
     And the response property "$.message" contains a user friendly text
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_matchIdentifier_400.3_device_identifiers_not_schema_compliant
+  @DeviceIdentifier_matchIdentifier_400.04_device_identifiers_not_schema_compliant
   # Note that device schema validation errors (if any) should be thrown even if a 3-legged access token is being used
   Scenario Outline: Some device identifier value does not comply with the schema
     Given a valid 2-legged or 3-legged access token is being used
@@ -302,7 +302,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
       | $.device.networkAccessIdentifier | #/components/schemas/NetworkAccessIdentifier |
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_matchIdentifier_400.4_invalid_identifier_type
+  @DeviceIdentifier_matchIdentifier_400.05_invalid_identifier_type
   Scenario: Unsupported identifier type
     Given a valid 2-legged or 3-legged access token is being used
     And the request body property "$.device" exists if a 2-legged access token is being used
@@ -317,7 +317,7 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
     And the response property "$.message" contains a user friendly text
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_matchIdentifier_400.5_invalid_identifier_format
+  @DeviceIdentifier_matchIdentifier_400.06_invalid_identifier_format
   Scenario Outline: Provided identifier does not comply with the format required by the identifier type
     Given a valid 2-legged or 3-legged access token is being used
     And the request body property "$.device" exists if a 2-legged access token is being used
@@ -339,6 +339,42 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
       | imei         | 1234567890ABCDE     |
       | imeisv       | 1234567890ABCDEF    |
       | tac          | 12!45678            |
+
+  # This scenario is valid for both 2-legged and 3-legged access tokens
+  @DeviceIdentifier_matchIdentifier_400.07_request_body_strictness
+  Scenario Outline: Undeclared property in request body
+    Given the header "Authorization" is set to a valid 2-legged or 3-legged access token
+    And the request body is a valid JSON object
+    And the request body includes the property "<undeclared_property>" which is not declared in the OAS schema at "#/components/schemas/MatchRequestBody"
+    When the request "matchIdentifier" is sent
+    Then the response status code is 400
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 400
+    And the response property "$.code" is "INVALID_ARGUMENT"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | undeclared_property  |
+      | $.undeclaredProperty |
+
+  # This scenario is only valid for 2-legged access tokens
+  @DeviceIdentifier_matchIdentifier_400.08_request_body_strictness
+  Scenario Outline: Undeclared property in device identifier object
+    Given the header "Authorization" is set to a valid 2-legged access token that does not identify a device
+    And the request body is a valid JSON object
+    And the request body includes the property "<undeclared_property>" which is not declared in the OAS schema at "#/components/schemas/MatchRequestBody"
+    When the request "matchIdentifier" is sent
+    Then the response status code is 400
+    And the response header "Content-Type" is "application/json"
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response property "$.status" is 400
+    And the response property "$.code" is "INVALID_ARGUMENT"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | undeclared_property         |
+      | $.device.undeclaredProperty |
 
 #################
 # Error code 401
