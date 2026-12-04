@@ -9,9 +9,9 @@
 
 # DeviceIdentifier
 
-Sandbox API Repository to describe, develop, document, and test the DeviceIdentifier Service API(s). The repository does not yet belong to a CAMARA Sub Project.
+Sandbox API repository to describe, develop, document, and test the Device Identifier service API(s) within the [Number Insights](https://lf-camaraproject.atlassian.net/wiki/x/BYEpBQ) Sub-Project.
 
-API Repository [wiki page](https://lf-camaraproject.atlassian.net/wiki/x/czLe)
+API repository [wiki page](https://lf-camaraproject.atlassian.net/wiki/x/czLe)
 
 ## Scope
 
@@ -44,9 +44,9 @@ _The above section is automatically synchronized by CAMARA project-administratio
 
 ## Contributing
 * Meetings are held virtually
-    * Schedule: First Friday of each month at 15:00 UTC via Linux Foundation Zoom service
-    * [Registration / Join](https://app.lfx.dev/meetings/93287288649?password=2e0040bc-4aaf-44a8-9b53-80d441012cdc) 
-    * Minutes: Access [meeting minutes](https://lf-camaraproject.atlassian.net/wiki/spaces/CAM/pages/14564298/DeviceIdentifier+Meeting+Minutes)
+    * Schedule: Every 4 weeks, Thursday, 08:00 - 08:30 UTC using the Linux Foundation Zoom service
+    * [Registration / Join](https://zoom-lfx.platform.linuxfoundation.org/meeting/94893248838?password=05b2197d-309e-41ef-aadf-639f71ef7f38) 
+    * Minutes: Access [meeting minutes](https://lf-camaraproject.atlassian.net/wiki/spaces/CAM/pages/14564484/Minutes+-+Number+Insights)
 * Mailing List
     * Subscribe / Unsubscribe to the mailing list [https://lists.camaraproject.org/g/sp-dvi](https://lists.camaraproject.org/g/sp-dvi) .
     * A message to the community of this Sub Project can be sent using [sp-dvi@lists.camaraproject.org](mailto:sp-dvi@lists.camaraproject.org).
