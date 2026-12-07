@@ -302,11 +302,12 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
       | $.device.networkAccessIdentifier | #/components/schemas/NetworkAccessIdentifier |
 
   # This scenario is valid for both 2-legged and 3-legged access tokens
-  @DeviceIdentifier_matchIdentifier_400.05_invalid_identifier_type
-  Scenario: Unsupported identifier type
+  # An undeclared property such as "$.model" is covered by @DeviceIdentifier_matchIdentifier_400.07_request_body_strictness
+  @DeviceIdentifier_matchIdentifier_400.05_missing_physical_device_identifier
+  Scenario: None of imei, imeisv and tac in request body
     Given a valid 2-legged or 3-legged access token is being used
     And the request body property "$.device" exists if a 2-legged access token is being used
-    And the request body property "$.model" is set to "model"
+    And the request body properties "$.imei", "$.imeisv" and "$.tac" do not exist
     And no other request properties are present
     When the request "matchIdentifier" is sent
     Then the response status code is 400
@@ -375,6 +376,44 @@ Feature: Camara Mobile Device Identifier API, vwip - Operation: matchIdentifier
     Examples:
       | undeclared_property         |
       | $.device.undeclaredProperty |
+
+  # This scenario is valid for both 2-legged and 3-legged access tokens
+  # MatchRequestBody requires exactly one of imei, imeisv and tac (oneOf). Values of DEVICE1 are used so that the oneOf rule is the only reason for the error
+  @DeviceIdentifier_matchIdentifier_400.09_multiple_physical_device_identifiers
+  Scenario Outline: More than one of imei, imeisv and tac in request body
+    Given a valid 2-legged or 3-legged access token is being used
+    And the request body property "$.device" exists if a 2-legged access token is being used
+    And the request body property "$.<firstProperty>" is set to "<firstIdentifier>"
+    And the request body property "$.<secondProperty>" is set to "<secondIdentifier>"
+    And no other request properties are present
+    When the request "matchIdentifier" is sent
+    Then the response status code is 400
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response header "Content-Type" is "application/json"
+    And the response property "$.status" is 400
+    And the response property "$.code" is "INVALID_ARGUMENT"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | firstProperty | firstIdentifier | secondProperty | secondIdentifier |
+      | imei          | IMEI1           | tac            | TAC1             |
+      | imei          | IMEI1           | imeisv         | IMEISV1          |
+      | imeisv        | IMEISV1         | tac            | TAC1             |
+
+  # This scenario is only valid for 2-legged access tokens
+  # The maximum is considered in the schema, and so is treated as an invalid argument by a generic schema validator without further distinction
+  @DeviceIdentifier_matchIdentifier_400.10_out_of_range_port
+  Scenario: Out of range port
+    Given the header "Authorization" is set to a valid access token that does not identify a device
+    And the request body property "$.device.ipv4Address.publicPort" is set to a value less than 1 or greater than 65535
+    And the request body property "$.imei" is set to IMEI1
+    When the request "matchIdentifier" is sent
+    Then the response status code is 400
+    And the response header "x-correlator" has same value as the request header "x-correlator"
+    And the response header "Content-Type" is "application/json"
+    And the response property "$.status" is 400
+    And the response property "$.code" is "INVALID_ARGUMENT"
+    And the response property "$.message" contains a user friendly text
 
 #################
 # Error code 401
